@@ -1,0 +1,93 @@
+@model CatalogView
+@{
+    ViewData["Title"] = "Cửa hàng phim";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var featured = Model.Featured;
+    string? backdrop = featured is null ? null :
+        Url.Content(featured.PicturePath == "/posters/phia-sau-may.webp" ? "~/posters/hero.webp" : "~" + featured.PicturePath);
+}
+@if (featured is not null)
+{
+    <section class="hero">
+        <img class="hero-backdrop" src="@backdrop" alt="" fetchpriority="high" />
+        <div class="hero-inner">
+            <p class="eyebrow"><span></span> PHIM NỔI BẬT</p>
+            <h1>@featured.Title</h1>
+            <p class="hero-meta">@featured.Genre?.Name <span></span> @featured.ReleaseDate.Year <span></span> @featured.Rated.ToString("0.0", vi)/5</p>
+            <p class="hero-description">@featured.Summary</p>
+            <div class="button-group">
+                <a class="button primary" asp-action="Details" asp-route-id="@featured.ID">Xem chi tiết <span aria-hidden="true">↗</span></a>
+                <a class="button glass" href="#danh-muc">Khám phá phim <span aria-hidden="true">↓</span></a>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="catalog" id="danh-muc" aria-labelledby="catalog-heading">
+    <div class="section-top">
+        <div>
+            <p class="eyebrow"><span></span> CỬA HÀNG PHIM</p>
+            @if (featured is null)
+            {
+                <h1 id="catalog-heading">Danh mục phim</h1>
+            }
+            else
+            {
+                <h2 id="catalog-heading">Danh mục phim</h2>
+            }
+        </div>
+        <form asp-action="Index" asp-fragment="danh-muc" method="get" class="search-form">
+            @if (Model.GenreId is int genreId)
+            {
+                <input type="hidden" name="genreId" value="@genreId" />
+            }
+            <label class="visually-hidden" for="movie-search">Tên phim</label>
+            <input type="search" id="movie-search" name="q" value="@Model.Query" placeholder="Tìm tên phim…" maxlength="100" />
+            <button type="submit" aria-label="Tìm phim"><span class="search-icon" aria-hidden="true"></span></button>
+        </form>
+    </div>
+    <div class="filter-row">
+        <nav class="filters" aria-label="Lọc theo thể loại">
+            <a class="chip @(Model.GenreId is null ? "active" : "")" aria-current="@(Model.GenreId is null ? "true" : null)"
+               asp-action="Index" asp-route-q="@Model.Query" asp-fragment="danh-muc">Tất cả</a>
+            @foreach (var genre in Model.Genres)
+            {
+                <a class="chip @(Model.GenreId == genre.ID ? "active" : "")" aria-current="@(Model.GenreId == genre.ID ? "true" : null)"
+                   asp-action="Index" asp-route-genreId="@genre.ID" asp-route-q="@Model.Query" asp-fragment="danh-muc">@genre.Name</a>
+            }
+        </nav>
+        <p class="result-count">@Model.Movies.Count phim</p>
+    </div>
+    @if (Model.Movies.Count == 0)
+    {
+        <div class="empty-state">
+            <h2>Chưa tìm thấy phim</h2>
+            <p>Thử một từ khóa hoặc thể loại khác.</p>
+            <a class="button secondary" asp-action="Index" asp-fragment="danh-muc">Xem tất cả phim</a>
+        </div>
+    }
+    else
+    {
+        <div class="poster-grid">
+            @foreach (var film in Model.Movies)
+            {
+                <article class="film">
+                    <a class="poster-frame" asp-action="Details" asp-route-id="@film.ID" aria-label="Chi tiết @film.Title">
+                        <img src="@Url.Content("~" + film.PicturePath)" alt="" loading="lazy" />
+                        <span class="poster-rating"><span aria-hidden="true">★</span> @film.Rated.ToString("0.0", vi)</span>
+                    </a>
+                    <div class="film-copy">
+                        <p class="film-meta">@film.Genre?.Name <span>·</span> @film.ReleaseDate.Year</p>
+                        <h3><a asp-action="Details" asp-route-id="@film.ID">@film.Title</a></h3>
+                        <div class="film-bottom">
+                            <span class="price">@film.Price.ToString("N0", vi) đ</span>
+                            <form asp-controller="Cart" asp-action="Add" asp-route-id="@film.ID" method="post">
+                                <button class="add-button" type="submit" aria-label="Thêm @film.Title vào giỏ" title="Thêm vào giỏ">+</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

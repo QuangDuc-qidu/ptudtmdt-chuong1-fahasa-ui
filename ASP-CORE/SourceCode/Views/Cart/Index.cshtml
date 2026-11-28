@@ -1,0 +1,50 @@
+@model CartPage
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+<a class="back-link" asp-controller="Movies" asp-action="Index" asp-fragment="danh-muc">← Tiếp tục xem phim</a>
+<div class="section-top"><h1 class="page-title">Giỏ hàng</h1><p class="muted">@Model.Count phim</p></div>
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <span class="bag-icon" aria-hidden="true"></span>
+        <h2>Giỏ hàng đang trống</h2>
+        <p>Chọn một bộ phim từ danh mục để bắt đầu.</p>
+        <a class="button primary" asp-controller="Movies" asp-action="Index" asp-fragment="danh-muc">Xem danh mục</a>
+    </div>
+}
+else
+{
+    <div class="cart-layout">
+        <div class="table-wrap">
+            <table class="store-table cart-table">
+                <thead><tr><th scope="col">Phim</th><th scope="col">Đơn giá</th><th scope="col">Số lượng</th><th scope="col">Thành tiền</th><th scope="col"><span class="visually-hidden">Xóa</span></th></tr></thead>
+                <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td><a class="cell-film" asp-controller="Movies" asp-action="Details" asp-route-id="@line.Movie.ID">
+                            <img src="@Url.Content("~" + line.Movie.PicturePath)" alt="" />@line.Movie.Title
+                        </a></td>
+                        <td>@line.Movie.Price.ToString("N0", vi) đ</td>
+                        <td>
+                            <form asp-action="Update" asp-route-id="@line.Movie.ID" method="post" class="quantity-form">
+                                <input type="number" name="quantity" value="@line.Quantity" min="1" max="99" aria-label="Số lượng @line.Movie.Title" required />
+                                <button type="submit" class="link-button">Cập nhật</button>
+                            </form>
+                        </td>
+                        <td class="price">@line.Subtotal.ToString("N0", vi) đ</td>
+                        <td>
+                            <form asp-action="Remove" asp-route-id="@line.Movie.ID" method="post">
+                                <button class="link-button danger-link" type="submit" aria-label="Xóa @line.Movie.Title khỏi giỏ">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Totals" model="Model" />
+    </div>
+}

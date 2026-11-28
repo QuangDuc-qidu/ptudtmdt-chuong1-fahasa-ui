@@ -1,0 +1,15 @@
+@model Order
+@{
+    ViewData["Title"] = "Đã đặt hàng";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+<section class="panel order-confirmation">
+    <span class="confirmation-icon" aria-hidden="true">✓</span>
+    <h1>Đặt hàng thành công</h1>
+    <p class="muted">Cảm ơn bạn đã đặt phim tại Khung Hình.</p>
+    <dl class="order-details">
+        <div><dt>Mã đơn hàng</dt><dd>@Model.OrderCode</dd></div>
+        <div><dt>Tổng cộng</dt><dd class="price">@Model.Total.ToString("N0", vi) đ</dd></div>
+    </dl>
+    <a class="button primary" asp-controller="Movies" asp-action="Index">Về cửa hàng <span aria-hidden="true">→</span></a>
+</section>

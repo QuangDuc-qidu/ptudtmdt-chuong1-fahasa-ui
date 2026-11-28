@@ -1,0 +1,17 @@
+@model CartPage
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var isCart = string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Index", StringComparison.OrdinalIgnoreCase);
+}
+<aside class="panel totals">
+    <h2>Đơn hàng</h2>
+    @foreach (var line in Model.Lines)
+    {
+        <div class="totals-line"><span>@line.Quantity × @line.Movie.Title</span><span>@line.Subtotal.ToString("N0", vi) đ</span></div>
+    }
+    <div class="totals-line grand-total"><strong>Tổng cộng</strong><strong class="price">@Model.Total.ToString("N0", vi) đ</strong></div>
+    @if (isCart)
+    {
+        <a class="button primary full" asp-action="Checkout">Tiến hành đặt hàng <span aria-hidden="true">→</span></a>
+    }
+</aside>

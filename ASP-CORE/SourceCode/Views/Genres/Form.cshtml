@@ -1,0 +1,11 @@
+@model Genre
+@{
+    string action = Model.ID == 0 ? "Create" : "Edit";
+    ViewData["Title"] = Model.ID == 0 ? "Thêm thể loại" : "Sửa thể loại";
+}
+<partial name="_AdminNav" />
+<h1 class="page-title">@ViewData["Title"]</h1>
+<form asp-action="@action" asp-route-id="@(Model.ID == 0 ? (int?)null : Model.ID)" method="post" class="panel form-panel">
+    <div class="field"><label asp-for="Name"></label><input asp-for="Name" /><span asp-validation-for="Name" class="validation"></span></div>
+    <div class="button-group"><button type="submit" class="button primary">Lưu thể loại</button><a asp-action="Index" class="button secondary">Hủy</a></div>
+</form>

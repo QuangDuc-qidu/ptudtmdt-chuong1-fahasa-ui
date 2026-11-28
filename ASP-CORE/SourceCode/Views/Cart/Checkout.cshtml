@@ -1,0 +1,23 @@
+@model CheckoutForm
+@{
+    ViewData["Title"] = "Đặt hàng";
+}
+<a class="back-link" asp-action="Index">← Quay lại giỏ hàng</a>
+<h1 class="page-title">Đặt hàng</h1>
+<div class="cart-layout">
+    <form asp-action="Checkout" method="post" class="panel form-panel">
+        <input asp-for="CheckoutKey" type="hidden" />
+        <input asp-for="ExpectedTotal" type="hidden" />
+        <h2>Thông tin giao hàng</h2>
+        <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+        <div class="fields">
+            <div class="field field-wide"><label asp-for="Name"></label><input asp-for="Name" autocomplete="shipping name" required /><span asp-validation-for="Name" class="validation"></span></div>
+            <div class="field"><label asp-for="Email"></label><input asp-for="Email" type="email" autocomplete="shipping email" required /><span asp-validation-for="Email" class="validation"></span></div>
+            <div class="field"><label asp-for="Phone"></label><input asp-for="Phone" type="tel" autocomplete="shipping tel" required /><span asp-validation-for="Phone" class="validation"></span></div>
+            <div class="field field-wide"><label asp-for="Address"></label><textarea asp-for="Address" rows="3" autocomplete="shipping street-address" required></textarea><span asp-validation-for="Address" class="validation"></span></div>
+        </div>
+        <p class="muted">Hình thức thanh toán: khi nhận hàng.</p>
+        <button type="submit" class="button primary">Xác nhận đặt hàng <span aria-hidden="true">→</span></button>
+    </form>
+    <partial name="_Totals" model="Model.Cart" />
+</div>
